@@ -1,93 +1,147 @@
 # Demand Forecasting
 
-This project builds a beginner-friendly demand forecasting workflow using the Walmart Store Sales dataset.
+This project analyzes Walmart retail sales data and builds forecasting models to predict future demand using historical trends and engineered features.
 
 ## Project Objective
 
-The goal is to understand how machine learning models can use past sales patterns to predict future sales. The project starts with basic time-series plotting, then adds feature engineering, trains a simple model, evaluates the result, and plots actual sales against predicted sales.
+The objective is to understand how machine learning models learn from time-based retail data. The project starts with trend analysis and moving averages, then builds forecasting features, trains baseline and time-series models, evaluates prediction quality, and visualizes actual sales against predicted sales.
+
+## Repo Structure
+
+```text
+demand-forecasting/
+├── data/
+├── notebooks/
+├── src/
+├── images/
+├── app.py
+├── requirements.txt
+└── README.md
+```
 
 ## Dataset Info
 
 Dataset: Walmart Store Sales Forecasting dataset from Kaggle.
 
-Main file used by the app:
+Main local file used by the app:
 
 ```text
 data/sales.csv
 ```
 
-The dataset contains store, department, date, weekly sales, and holiday information. In the script, the columns are renamed so the workflow can use simple names:
+The source dataset uses these columns:
+
+```text
+Date
+Weekly_Sales
+IsHoliday
+```
+
+The script renames the first two into simpler project names:
 
 ```text
 Date -> Order Date
 Weekly_Sales -> Sales
 ```
 
-## Features Created
+CSV files are ignored by Git so the repository stays lightweight.
 
-The raw data starts with dates and sales. The script then creates features that help a machine learning model understand time:
+## Current Progress
 
-- `month`: captures seasonal monthly patterns
-- `day_of_week`: helps represent weekly timing
+- [x] Data preprocessing
+- [x] Trend analysis
+- [x] Moving averages
+- [x] Feature engineering
+- [x] Baseline forecasting model
+- [x] MAE, RMSE, and MAPE evaluation
+- [x] Actual vs predicted visualization
+- [x] Prophet forecasting model
+- [x] Model comparison
+
+## Feature Engineering
+
+The model cannot understand dates directly the way humans do, so the script converts time into numeric features:
+
+- `month`: captures seasonal monthly behavior
+- `quarter`: captures broader seasonal periods
+- `day_of_week`: captures weekly timing
 - `is_weekend`: marks weekend dates
-- `lag_1`: previous period sales
-- `lag_7`: sales from 7 periods earlier
-- `rolling_avg_7`: smoothed 7-period average
+- `IsHoliday`: captures holiday impact
+- `lag_1`: previous sales value
+- `lag_4`: sales from four periods earlier
+- `rolling_avg_4`: recent smoothed demand
+- `rolling_avg_7`: longer smoothed demand
 
-These features help the model see trend, seasonality, and recent sales behavior.
-
-## Model
-
-The model used is a simple `RandomForestRegressor` from scikit-learn.
-
-The data is split by time:
-
-- Older dates are used for training
-- Latest dates are used for testing
-
-This matches real forecasting, where we train on the past and test on the future.
-
-## Evaluation
-
-The script prints:
-
-- `MAE`: average prediction error
-- `RMSE`: larger errors get penalized more
-
-In simple terms, both metrics answer:
+These features help answer the core question:
 
 ```text
-How wrong is my model?
+How do ML models understand time?
 ```
 
-## Graphs
+## Forecasting Models Used
 
-Daily sales trend:
+- Linear Regression
+- Prophet
 
-![Daily Sales Trend](outputs/daily_sales_trend.png)
+Linear Regression is the baseline model. It learns from engineered features such as lag values, rolling averages, month, and holiday flags.
 
-Sales vs moving average:
+Prophet is a time-series forecasting model. It is designed to model trend, seasonality, and holiday-aware demand changes.
 
-![Sales Moving Average](outputs/sales_moving_average.png)
+## Time-Series Splitting
 
-Actual vs predicted sales:
+Forecasting should respect time. The project trains on older dates and tests on newer dates.
 
-![Actual vs Predicted Sales](outputs/actual_vs_predicted.png)
+Random train/test splitting is avoided because it can leak future information into the training data.
 
-## Findings
+## Performance Metrics
 
-- Sales have visible spikes and dips over time.
-- Moving averages make the trend easier to understand.
-- Lag and rolling-average features help convert time-series data into machine-learning-ready rows.
-- The model can follow some overall movement, but it may miss sudden unusual spikes.
+| Model | MAE | RMSE | MAPE |
+| --- | ---: | ---: | ---: |
+| Linear Regression | 1,595,544.62 | 1,960,724.85 | 3.46% |
+| Prophet | 1,065,071.74 | 1,403,210.14 | 2.26% |
+
+Metric meaning:
+
+- `MAE`: average prediction error
+- `RMSE`: penalizes large errors more heavily
+- `MAPE`: percentage error, easier to interpret across business scales
+
+In simple terms, these metrics answer:
+
+```text
+Is my model actually good?
+```
+
+## Visualizations
+
+Trend graph:
+
+![Trend Graph](images/trend_graph.png)
+
+Moving average graph:
+
+![Moving Average Graph](images/moving_average_graph.png)
+
+Prediction graph:
+
+![Prediction Graph](images/prediction_graph.png)
+
+## Key Learnings
+
+- Holiday periods create major sales changes.
+- Rolling averages smooth noisy retail demand.
+- Lag features help models use recent sales history.
+- Forecasting must train on the past and test on the future.
+- Prophet captures seasonality better than the baseline regression model in this run.
 
 ## Future Improvements
 
-- Add holiday information as a stronger model feature.
-- Forecast at store or department level instead of only total sales.
-- Try Prophet or other time-series models.
-- Tune model parameters.
-- Add more plots and notebook-based analysis.
+- Add XGBoost or LightGBM forecasting.
+- Add advanced features such as rolling standard deviation and holiday proximity.
+- Add feature importance analysis.
+- Add hyperparameter tuning.
+- Forecast at store or department level.
+- Add an architecture diagram for the full ML pipeline.
 
 ## How To Run
 
